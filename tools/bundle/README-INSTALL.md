@@ -11,8 +11,8 @@ run in. Plug-in packages are later installed into that same environment
 by their own installers.
 
 There is one bundle per Ubuntu release, for example
-`mpxlite-1.1.0-ubuntu24.04-x86_64.tar.gz` for Ubuntu 24.04 and
-`mpxlite-1.1.0-ubuntu26.04-x86_64.tar.gz` for 26.04. Use the one of your
+`mpxlite-1.1.1-ubuntu24.04-x86_64.tar.gz` for Ubuntu 24.04 and
+`mpxlite-1.1.1-ubuntu26.04-x86_64.tar.gz` for 26.04. Use the one of your
 release (`grep VERSION_ID /etc/os-release` prints it). The commands below use
 the 24.04 name; for 26.04, replace `24.04` by `26.04`.
 
@@ -37,11 +37,11 @@ Download the bundle and its checksum from
 and install:
 
     cd ~
-    curl -LO https://github.com/MPhysXDev/mpxlite/releases/download/v1.1.0/mpxlite-1.1.0-ubuntu24.04-x86_64.tar.gz
-    curl -LO https://github.com/MPhysXDev/mpxlite/releases/download/v1.1.0/mpxlite-1.1.0-ubuntu24.04-x86_64.tar.gz.sha256
-    sha256sum -c mpxlite-1.1.0-ubuntu24.04-x86_64.tar.gz.sha256
-    tar xzf mpxlite-1.1.0-ubuntu24.04-x86_64.tar.gz
-    cd mpxlite-1.1.0-ubuntu24.04-x86_64
+    curl -LO https://github.com/MPhysXDev/mpxlite/releases/download/v1.1.1/mpxlite-1.1.1-ubuntu24.04-x86_64.tar.gz
+    curl -LO https://github.com/MPhysXDev/mpxlite/releases/download/v1.1.1/mpxlite-1.1.1-ubuntu24.04-x86_64.tar.gz.sha256
+    sha256sum -c mpxlite-1.1.1-ubuntu24.04-x86_64.tar.gz.sha256
+    tar xzf mpxlite-1.1.1-ubuntu24.04-x86_64.tar.gz
+    cd mpxlite-1.1.1-ubuntu24.04-x86_64
     ./install.sh
 
 `install.sh` checks the Ubuntu release, the CPU and AVX2, then installs the

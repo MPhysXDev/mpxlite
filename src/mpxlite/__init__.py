@@ -86,7 +86,7 @@ from mpxlite.result import (
 )
 from mpxlite.workflow import Scalar, WorkflowData
 
-__version__ = "1.1.0"
+__version__ = "1.1.1"
 
 
 def _bundled_wrapper_path() -> Path:

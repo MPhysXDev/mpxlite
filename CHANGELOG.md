@@ -8,6 +8,30 @@ mpxlite serves the plug-in packages of MPhysX, which are updated with it. Releas
 plug-ins written for 0.3.3, hence the new major version; 1.1.0 only adds. Before 0.3.3, a minor
 bump (0.x.0) could break the API.
 
+## 1.1.1 — 2026-12-05
+
+A corrective release of the installer. No change of the engine or of the Python interface.
+
+### Fixed
+
+- **The installer failed at random with "the gmsh command of the engine ... does not start".**
+  Its check piped `engine/bin/gmsh -info` into `grep -q` under `pipefail`: `grep -q` stops
+  reading at the first match, and `gmsh`, which writes line by line, died of SIGPIPE when it
+  wrote after that, which failed the check depending on timing. The check of `getdp
+  --version`, the check of the installed runtime packages, the engine build script, the bundle
+  generator and the bundle check read a pipe in the same way; each now captures the output
+  first and tests the captured text.
+
+### Added
+
+- `tools/ci/installer_functions.sh` (run first by `tools/ci/bundle_tests.sh`): the check of the
+  `gmsh` command, taken from `install.sh`, against stand-ins of `gmsh` that write after their
+  `Version` line, print another version, or exit non-zero. On the installer of 1.1.0 it fails
+  on the first.
+- `tools/ci/pipe_check.sh` (run by `tools/ci/lint.sh`): no command that can stop reading
+  before the end of its input (`grep -q`, `grep -m`, `grep -l`, `head`, `sed` with `q`, `awk`
+  with `exit`, `read` of one line) reads a pipe in the shell scripts and workflows.
+
 ## 1.1.0 — 2026-11-17
 
 Gmsh in the engine, the Gmsh jobs, and the `gmsh` command. A plug-in contains no GPL code and
