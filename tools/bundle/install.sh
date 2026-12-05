@@ -220,8 +220,9 @@ EOF
 # The gmsh command of the engine starts (in batch: no display needed) and is
 # the Gmsh of the bundle.
 gmsh_command_ok() {
-    env -u DISPLAY -u WAYLAND_DISPLAY "$PREFIX/engine/bin/gmsh" -info 2>&1 \
-        | grep -q "^Version *: $GMSH_VERSION$"
+    local info
+    info="$(env -u DISPLAY -u WAYLAND_DISPLAY "$PREFIX/engine/bin/gmsh" -info 2>&1)" || return 1
+    grep -q "^Version *: $GMSH_VERSION$" <<< "$info"
 }
 # A gmsh distribution is installed in the venv (a package of PyPI installed
 # there by a plug-in or by hand, which would shadow the Gmsh of the engine).
@@ -273,7 +274,7 @@ gmsh_extra_entries() {
 }
 # Engine and venv health of an existing installation (same version).
 verify() {
-    local ok=1
+    local ok=1 getdp_version
     engine_is_this_bundle || ok=0
     gmsh_programs_are_this_bundle || ok=0
     petsc4py_ok 2>/dev/null || ok=0
@@ -283,7 +284,7 @@ verify() {
         2>/dev/null || ok=0
     mpxlite_is_this_bundle || ok=0
     [ "$(cat "$PREFIX/VERSION" | sed -n 's/^engine=//p')" = "$ENGINE_ID" ] || ok=0
-    "$PREFIX/engine/bin/getdp" --version 2>&1 | grep -q 'mpx3' || ok=0
+    getdp_version="$("$PREFIX/engine/bin/getdp" --version 2>&1)" && grep -q 'mpx3' <<< "$getdp_version" || ok=0
     [ "$ok" = 1 ]
 }
 if [ "$MODE" = same ]; then
@@ -298,7 +299,8 @@ fi
 
 missing=()
 for p in "${APT_PACKAGES[@]}"; do
-    dpkg-query -W -f='${Status}' "$p" 2>/dev/null | grep -q 'install ok installed' || missing+=("$p")
+    pkg_status="$(dpkg-query -W -f='${Status}' "$p" 2>/dev/null)" && grep -q 'install ok installed' <<< "$pkg_status" \
+        || missing+=("$p")
 done
 if [ "${#missing[@]}" = 0 ]; then
     say "runtime packages: all installed (${APT_PACKAGES[*]})"

@@ -456,7 +456,7 @@ fetch_pinned() {
     fi
     echo "    $name: sha256 $sum"
 }
-p4py_wheel() { ls "$P4PY_DIR"/petsc4py-*-"$PY_TAG"-"$PY_TAG"-*.whl 2>/dev/null | head -n 1; }
+p4py_wheel() { head -n 1 <<< "$(ls "$P4PY_DIR"/petsc4py-*-"$PY_TAG"-"$PY_TAG"-*.whl 2>/dev/null)"; }
 
 echo "=== [1/7] PETSc 3.26.0 complex (MUMPS, ScaLAPACK, METIS) -> $PETSC_DIR"
 if current petsc; then
@@ -629,7 +629,7 @@ else
     install -m 755 bin/fltk-config "$FLTK_PREFIX/bin/fltk-config"
     # The image libraries are those of the system: the copies FLTK carries
     # (jpeg, png, zlib) are not built.
-    if ls lib/libfltk_jpeg.a lib/libfltk_png.a lib/libfltk_z.a 2>/dev/null | grep -q .; then
+    if [ -n "$(ls lib/libfltk_jpeg.a lib/libfltk_png.a lib/libfltk_z.a 2>/dev/null)" ]; then
         echo "FLTK built its own jpeg, png or zlib (libjpeg-dev, libpng-dev, zlib1g-dev missing?)" >&2; exit 1
     fi
     for opt in HAVE_GL HAVE_GL_GLU_H USE_XFT HAVE_XDBE HAVE_LIBJPEG HAVE_LIBPNG HAVE_LIBZ HAVE_PTHREAD; do
@@ -715,7 +715,8 @@ else
         if env -i ldd "$f" | grep -E 'not found'; then echo "$f does not resolve" >&2; exit 1; fi
     done
     # FLTK is linked statically: no symbol of it is exported.
-    if nm -D --defined-only "$LIBFILE" | awk '{print $NF}' | grep -q -E '^_ZN?[0-9]*Fl_'; then
+    symbols="$(nm -D --defined-only "$LIBFILE" | awk '{print $NF}')"
+    if grep -q -E '^_ZN?[0-9]*Fl_' <<< "$symbols"; then
         echo "the Gmsh library exports FLTK symbols" >&2; exit 1
     fi
     # Licence and notices; the contributed code compiled in (each contrib/<name>
@@ -933,10 +934,10 @@ grep -E '^ENABLE_|^PYTHON|^LAPACK|^BLAS|^GSL|^CMAKE_(C|CXX)_FLAGS_RELEASE:' "$GE
     echo "os_version  $VERSION_ID"
     echo "built       $(date -u -r "$GETDP_PREFIX/bin/getdp" +%Y-%m-%dT%H:%M:%SZ)"
     echo "prefix      $PREFIX"
-    echo "gcc         $(gcc --version | head -1)"
-    echo "gfortran    $(gfortran --version | head -1)"
-    echo "cmake       $(cmake --version | head -1)"
-    echo "mpi         Open MPI $(ompi_info --parsable 2>/dev/null | sed -n 's/^ompi:version:full://p' | head -1)"
+    echo "gcc         $(head -n 1 <<< "$(gcc --version)")"
+    echo "gfortran    $(head -n 1 <<< "$(gfortran --version)")"
+    echo "cmake       $(head -n 1 <<< "$(cmake --version)")"
+    echo "mpi         Open MPI $(head -n 1 <<< "$(ompi_info --parsable 2>/dev/null | sed -n 's/^ompi:version:full://p')")"
     echo "python      $PY_TAG ($(python3 --version 2>&1))"
     echo "petsc4py    $(basename "$P4PY_WHEEL"); built with $(cat "$P4PY_DIR/build-tools.txt")"
     echo "cflags      -O3 -march=x86-64-v3 -mtune=generic (PETSc, MUMPS, ScaLAPACK, METIS; needs AVX2/FMA/BMI2); OpenCASCADE, FLTK, Gmsh: CMake Release defaults"

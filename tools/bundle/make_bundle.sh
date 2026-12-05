@@ -146,7 +146,7 @@ BUILD_PREFIX="$(field prefix)"
 ENGINE_DATE="$(field built)"
 PY_TAG="$(field python | cut -d' ' -f1)"
 case "$PY_TAG" in cp3[0-9]*) ;; *) die "no Python tag in $INFO/BUILD: rerun tools/engine/build_engine.sh on this prefix" ;; esac
-P4PY_WHEEL="$(ls "$ENGINE"/petsc4py-3.26.0/petsc4py-3.26.0-"$PY_TAG"-"$PY_TAG"-*.whl 2>/dev/null | head -n 1)"
+P4PY_WHEEL="$(head -n 1 <<< "$(ls "$ENGINE"/petsc4py-3.26.0/petsc4py-3.26.0-"$PY_TAG"-"$PY_TAG"-*.whl 2>/dev/null)")"
 [ -n "$P4PY_WHEEL" ] || die "no petsc4py wheel for $PY_TAG in $ENGINE/petsc4py-3.26.0: rerun tools/engine/build_engine.sh"
 [ "$OS_ID" = ubuntu ] || die "the engine was built on '$OS_ID', not Ubuntu"
 case "$OS_VER" in 24.04|26.04) ;; *) die "the engine was built on Ubuntu $OS_VER (supported: 24.04, 26.04)" ;; esac
@@ -270,7 +270,8 @@ grep -q "libname = \"$GMSH_SONAME\"" "$B/engine/gmsh/gmsh.py" || die "gmsh.py do
 bad="$(for f in "$B"/engine/bin/getdp "$B"/engine/lib/*; do nm -D --defined-only "$f" 2>/dev/null || true; done \
        | awk '{print $NF}' \
        | grep -E '^(MatPartitioningCreate_(ParMETIS|PTScotch)|MatMeshToCellGraph_ParMETIS|MatSuperluDist|Petsc_Superlu_dist|MatGetFactor_.*_(superlu_dist|strumpack)|mumps_(parmetis|scotch)|__mumps_ana_ord_wrappers_MOD_mumps_scotch|(SCOTCH|METIS_V3|ParMETIS)_|Py_Initialize)' \
-       | sort -u | head -20 || true)"
+       | sort -u || true)"
+bad="$(head -n 20 <<< "$bad")"
 [ -z "$bad" ] || die "the engine contains symbols of a removed component:"$'\n'"$bad"
 bad="$(grep -E '^#define PETSC_HAVE_(PARMETIS|PTSCOTCH|STRUMPACK|SUPERLU|SUPERLU_DIST|SCOTCH) ' "$INFO/petscconf.h" || true)"
 [ -z "$bad" ] || die "PETSc was configured with a removed component: $bad"
@@ -303,7 +304,8 @@ strip --strip-unneeded "$B/engine/bin/getdp" "$B/engine/bin/gmsh" "$B"/engine/li
 "$PATCHELF" --set-rpath '$ORIGIN/../lib' "$B/engine/bin/gmsh"
 for f in "$B"/engine/lib/*; do "$PATCHELF" --set-rpath '$ORIGIN' "$f"; done
 # PETSc records the build machine in libpetsc; build_engine.sh neutralises it.
-compiled_on="$(grep -a -o 'Libraries compiled on [0-9-]* [0-9:]* on [^[:space:]]*' "$B"/engine/lib/libpetsc.so* | head -1 || true)"
+compiled_on="$(grep -a -o 'Libraries compiled on [0-9-]* [0-9:]* on [^[:space:]]*' "$B"/engine/lib/libpetsc.so* || true)"
+compiled_on="$(head -n 1 <<< "$compiled_on")"
 case "$compiled_on" in
     *" on unspecified") ;;
     *) die "libpetsc names its build machine ('$compiled_on'): rerun tools/engine/build_engine.sh on this prefix" ;;

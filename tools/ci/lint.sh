@@ -4,7 +4,7 @@
 #
 # Lint gate: ruff check and ruff format --check with the pinned ruff release
 # of noxfile.py, over the targets of `nox -s lint`; bash -n on every shell
-# script.
+# script; tools/ci/pipe_check.sh.
 #
 # Usage: tools/ci/lint.sh
 set -euo pipefail
@@ -20,3 +20,4 @@ targets=(src tests tools noxfile.py)
 "$V/bin/ruff" format --check "${targets[@]}"
 git ls-files '*.sh' | while read -r f; do bash -n "$f" || die "bash -n $f"; done
 echo "bash -n: $(git ls-files '*.sh' | wc -l) scripts"
+"$REPO/tools/ci/pipe_check.sh"

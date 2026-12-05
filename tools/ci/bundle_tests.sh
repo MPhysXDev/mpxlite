@@ -4,7 +4,8 @@
 #
 # Tests of an installed mpxlite, in a clean environment (env -i) that only
 # sources PREFIX/activate.sh, as the owner of PREFIX, on the tests installed
-# in PREFIX/tests:
+# in PREFIX/tests, after the tests of the installer functions
+# (tools/ci/installer_functions.sh):
 #   quick  smoke test (mpxlite-smoke), the tests of the Gmsh toolkit and the
 #          integration suite
 #   full   smoke test, the unit suite, the tests of the Gmsh toolkit and the
@@ -37,6 +38,7 @@ in_env() {
         bash -c '. "$1/activate.sh" && cd "$1" && shift && "$@"' _ "$PREFIX" "$@"
 }
 
+"$REPO/tools/ci/installer_functions.sh"
 say "VERSION"
 cat "$PREFIX/VERSION"
 say "smoke test"

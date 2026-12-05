@@ -35,7 +35,7 @@ concurrency:
 
 jobs:
   lint:
-    name: Lint (ruff, bash -n)
+    name: Lint (ruff, bash -n, pipe check)
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
@@ -43,7 +43,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: ruff check, ruff format --check, bash -n
+      - name: ruff check, ruff format --check, bash -n, pipe check
         run: tools/ci/lint.sh
 
   unit:

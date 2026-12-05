@@ -25,7 +25,6 @@ say "make_bundle.sh -> $OUT/$NAME.tar.gz"
 "$REPO/tools/bundle/make_bundle.sh" --engine "$ENGINE" --out "$OUT"
 [ -f "$OUT/$NAME.tar.gz" ] || die "missing $OUT/$NAME.tar.gz"
 (cd "$OUT" && sha256sum -c "$NAME.tar.gz.sha256")
-# (listing saved first: grep -q on a pipe would SIGPIPE tar under pipefail)
 LISTING="$(tar -tzf "$OUT/$NAME.tar.gz")"
 for f in install.sh README-INSTALL.md mpxlite_smoke.py BUILDINFO TARGET SHA256SUMS \
          engine/bin/getdp engine/bin/gmsh engine/lib/libgmsh.so.4.15 engine/gmsh/gmsh.py \
@@ -57,7 +56,7 @@ for c in getdp petsc mumps scalapack metis opencascade fltk gmsh; do
     grep -qE '(commit [0-9a-f]{40}([; ]|$|  *$)|tarball sha256 [0-9a-f]{64})' <<< "$rev" \
         || die "THIRD_PARTY/README.md: revision of $c: '$rev'"
     grep -qE "^component   $c [^ (]" <<< "$BI" || die "BUILDINFO: no version for $c"
-    grep -E "^component   $c " <<< "$BI" | grep -qE '(commit [0-9a-f]{40}|tarball sha256 [0-9a-f]{64})' \
+    grep -qE '(commit [0-9a-f]{40}|tarball sha256 [0-9a-f]{64})' <<< "$(grep -E "^component   $c " <<< "$BI")" \
         || die "BUILDINFO: no full revision for $c"
 done
 echo "records: THIRD_PARTY/README.md and BUILDINFO complete for getdp, petsc, mumps, scalapack, metis, opencascade, fltk, gmsh"
