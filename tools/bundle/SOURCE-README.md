@@ -40,7 +40,7 @@ The same files are in the mpxlite repository, <https://github.com/MPhysXDev/mpxl
 
 A copy of the upstream sources is kept in two repositories.
 <https://github.com/MPhysXDev/fem-mpx> holds GetDP only: its history up to the
-pinned release, with the patched source as one commit on its branch `mpx4`.
+pinned release, with the patched source as one commit under its tag `mpx4-patch`.
 <https://github.com/MPhysXDev/mpxlite-engine-sources>
 holds the source archives of the components used unmodified, at the revisions
 above, the MUMPS, OpenCASCADE, FLTK and Gmsh archives among them

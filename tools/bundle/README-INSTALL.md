@@ -134,7 +134,7 @@ unmodified components is included: `THIRD_PARTY/README.md` gives, for each
 component, its upstream address and exact commit or source-archive checksum
 (a copy of the source archives of the components used unmodified is kept at
 <https://github.com/MPhysXDev/mpxlite-engine-sources>, and GetDP with its history and the
-mpx4 patch at <https://github.com/MPhysXDev/fem-mpx>, branch `mpx4`), and `THIRD_PARTY/` holds every
+mpx4 patch at <https://github.com/MPhysXDev/fem-mpx>, tag `mpx4-patch`), and `THIRD_PARTY/` holds every
 licence and notice file.
 
 Not distributed by this bundle (installed on your machine by `install.sh`,

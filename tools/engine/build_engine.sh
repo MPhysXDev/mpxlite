@@ -85,7 +85,7 @@
 #
 # When the upstream GetDP repository cannot be reached, GetDP is cloned from
 # GETDP_COPY_GIT below (the GetDP history up to the pinned commit, with the
-# mpx4 patch on top as one commit, branch mpx4; it carries no upstream tag, so
+# mpx4 patch on top as one commit, tag mpx4-patch; it carries no upstream tag, so
 # GETDP_TAG is set on the pinned commit in the clone). When the MUMPS site
 # cannot be reached, or the address of the OpenCASCADE, FLTK or Gmsh source
 # archive cannot be reached or does not give the pinned file, the archive is

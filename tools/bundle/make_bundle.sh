@@ -596,7 +596,7 @@ mpx4 patch and the build script (\`source/\`), which reproduces the build (see
 this bundle. A copy of the source archives of the components used unmodified,
 the Gmsh, FLTK and OpenCASCADE archives among them, under the same file names
 and checksums, is kept at <$ENGINE_SOURCES_REPO>; GetDP, with its history and
-the mpx4 patch (branch mpx4), at <${GETDP_COPY_GIT%.git}>.
+the mpx4 patch (tag mpx4-patch), at <${GETDP_COPY_GIT%.git}>.
 
 | Component | Version | Licence | Upstream | Commit / checksum | Licence files (in THIRD_PARTY/) |
 |---|---|---|---|---|---|

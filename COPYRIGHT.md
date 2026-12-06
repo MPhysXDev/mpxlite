@@ -75,7 +75,7 @@ gives each component's upstream address and exact commit or source-archive check
 FLTK and OpenCASCADE: the release archive, its sha256, and the tag and commit whose tree it is;
 a copy of the source archives of the components used unmodified is kept at
 <https://github.com/MPhysXDev/mpxlite-engine-sources>, and GetDP with its history and the mpx4
-patch at <https://github.com/MPhysXDev/fem-mpx>, branch `mpx4`), a dated statement of the
+patch at <https://github.com/MPhysXDev/fem-mpx>, tag `mpx4-patch`), a dated statement of the
 modification and what is compiled into the engine (Gmsh with each piece of contributed code and
 its licence; its Untangle code, free for non-commercial use only, is not compiled in);
 `THIRD_PARTY/` holds every licence and notice file, the GPL-3.0 text and `mpxlite`'s own
