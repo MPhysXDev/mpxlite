@@ -8,7 +8,7 @@ mpxlite serves the plug-in packages of MPhysX, which are updated with it. Releas
 plug-ins written for 0.3.3, hence the new major version; 1.1.0 only adds. Before 0.3.3, a minor
 bump (0.x.0) could break the API.
 
-## Unreleased
+## 1.1.2 — 2026-12-06
 
 A correction of GetDP. No change of the Python interface. The GetDP patch is now `mpx4`:
 `getdp --version` prints `3.5.0-mpx4-git-864875cd`, and the `VERSION` file of an installation
