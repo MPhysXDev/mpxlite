@@ -4,7 +4,7 @@
 # Engine source of this bundle
 
 This directory, with the upstream sources it names, is the corresponding source
-of the engine in `engine/` (GetDP 3.5.0 with the mpx3 patch, on complex PETSc
+of the engine in `engine/` (GetDP 3.5.0 with the mpx4 patch, on complex PETSc
 3.26.0 with MUMPS, ScaLAPACK and METIS, and Gmsh 4.15.2 with its graphical
 interface on FLTK 1.3.11: library, Python module and program, on OpenCASCADE
 7.8.1):
@@ -17,7 +17,7 @@ interface on FLTK 1.3.11: library, Python module and program, on OpenCASCADE
   archives, checked by sha256), applies the patch and builds everything in user space. Its header
   lists the Ubuntu packages it needs. Run again, it rebuilds only the parts
   whose inputs changed.
-- `tools/getdp/patches/getdp-3.5.0-mpx3.patch` (GPL-2.0-or-later, derived from
+- `tools/getdp/patches/getdp-3.5.0-mpx4.patch` (GPL-2.0-or-later, derived from
   GetDP; modifications Copyright (c) 2026 MPhysX): the only modification of
   third-party code. Its notice is `tools/getdp/patches/README.md`, the GNU GPL
   version 2 text `tools/getdp/patches/COPYING`.
@@ -40,7 +40,7 @@ The same files are in the mpxlite repository, <https://github.com/MPhysXDev/mpxl
 
 A copy of the upstream sources is kept in two repositories.
 <https://github.com/MPhysXDev/fem-mpx> holds GetDP only: its history up to the
-pinned release, with the patched source as one commit on its branch `mpx3`.
+pinned release, with the patched source as one commit on its branch `mpx4`.
 <https://github.com/MPhysXDev/mpxlite-engine-sources>
 holds the source archives of the components used unmodified, at the revisions
 above, the MUMPS, OpenCASCADE, FLTK and Gmsh archives among them

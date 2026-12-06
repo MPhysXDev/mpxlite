@@ -27,4 +27,4 @@ done
 T0=$(date +%s)
 "$REPO/tools/engine/build_engine.sh" --prefix "$PREFIX" "$@"
 echo "engine step: $(( $(date +%s) - T0 )) s"
-HWLOC_COMPONENTS=-gl "$PREFIX/getdp-3.5.0-mpx3/bin/getdp" --info
+HWLOC_COMPONENTS=-gl "$PREFIX/getdp-3.5.0-mpx4/bin/getdp" --info

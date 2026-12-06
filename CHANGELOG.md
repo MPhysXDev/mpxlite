@@ -8,6 +8,24 @@ mpxlite serves the plug-in packages of MPhysX, which are updated with it. Releas
 plug-ins written for 0.3.3, hence the new major version; 1.1.0 only adds. Before 0.3.3, a minor
 bump (0.x.0) could break the API.
 
+## Unreleased
+
+A correction of GetDP. No change of the Python interface. The GetDP patch is now `mpx4`:
+`getdp --version` prints `3.5.0-mpx4-git-864875cd`, and the `VERSION` file of an installation
+records `engine=getdp-3.5.0-mpx4+petsc-3.26.0+gmsh-4.15.2+occt-7.8.1`. Upgrading replaces
+GetDP.
+
+### Fixed
+
+- **A `Trace` term of a boundary element could be dropped from the assembled matrix** (a defect
+  of GetDP 3.5.0, kept by `mpx3`). The trace elements were created without initialising their
+  members: when a left-over value equalled the number of the element, GetDP kept left-over node
+  coordinates for it, found none of the integration points in it, and left its contribution
+  out, without any message. Whether this happened depended on the memory contents, so that
+  identical inputs could give different matrices. The trace elements are now initialised as
+  every other element. Results of formulations with `Trace` terms computed with an earlier
+  release may be wrong and are to be recomputed.
+
 ## 1.1.1 — 2026-12-05
 
 A corrective release of the installer. No change of the engine or of the Python interface.

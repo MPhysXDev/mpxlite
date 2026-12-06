@@ -3,7 +3,7 @@
 
 """Smoke test of an mpxlite installation (``mpxlite-smoke``).
 
-1. Engine identity: ``getdp --info`` reports GetDP 3.5.0 with the mpx3 patch,
+1. Engine identity: ``getdp --info`` reports GetDP 3.5.0 with the mpx4 patch,
    complex PETSc 3.26.0 and exactly the expected build options.
 2. The ``rod`` Poisson problem of mpxlite's integration tests
    (``-u'' = S`` on the unit segment, ``u(0) = 0``, ``u(1) = V``, P1 elements,
@@ -58,7 +58,7 @@ MUMPS_METIS = {"pc_factor_mat_solver_type": "mumps", "mat_mumps_icntl_7": 5, "ks
 
 
 def check_engine() -> None:
-    """The configured getdp is the mpx3 build on complex PETSc 3.26.0."""
+    """The configured getdp is the mpx4 build on complex PETSc 3.26.0."""
     import mpxlite
 
     binary = mpxlite.find_engine()
@@ -73,8 +73,8 @@ def check_engine() -> None:
     print(f"  version {version}")
     print(f"  PETSc   {petsc}")
     print(f"  options {options}")
-    if not version.startswith("3.5.0-mpx3"):
-        raise RuntimeError(f"not GetDP 3.5.0 with the mpx3 patch: {version!r}")
+    if not version.startswith("3.5.0-mpx4"):
+        raise RuntimeError(f"not GetDP 3.5.0 with the mpx4 patch: {version!r}")
     if petsc != "3.26.0 (complex arithmetic)":
         raise RuntimeError(f"not complex PETSc 3.26.0: {petsc!r}")
     if options.split() != EXPECTED_OPTIONS.split():

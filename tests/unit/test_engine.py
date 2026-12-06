@@ -14,7 +14,7 @@ from mpxlite import engine, engine_info, find_engine, installation_home
 
 _INFO = """\
 Authorization required, but no authorization protocol specified
-Version          : 3.5.0-mpx3-git-864875cd
+Version          : 3.5.0-mpx4-git-864875cd
 License          : GNU General Public License
 Build options    : 64Bit Blas[petsc] Kernel Lapack[petsc] MPI NoFortran PETSc
 PETSc version    : 3.26.0 (complex arithmetic)
@@ -106,7 +106,7 @@ def test_info_keeps_the_key_value_lines(tmp_path: Path) -> None:
     _installation(tmp_path / "home", body)
     info = engine_info({"MPXLITE_HOME": str(tmp_path / "home")})
     assert info == {
-        "Version": "3.5.0-mpx3-git-864875cd",
+        "Version": "3.5.0-mpx4-git-864875cd",
         "License": "GNU General Public License",
         "Build options": "64Bit Blas[petsc] Kernel Lapack[petsc] MPI NoFortran PETSc",
         "PETSc version": "3.26.0 (complex arithmetic)",

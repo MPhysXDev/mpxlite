@@ -33,7 +33,7 @@ for f in install.sh README-INSTALL.md mpxlite_smoke.py BUILDINFO TARGET SHA256SU
          THIRD_PARTY/opencascade/LICENSE_LGPL_21.txt THIRD_PARTY/opencascade/OCCT_LGPL_EXCEPTION.txt \
          THIRD_PARTY/fltk/COPYING \
          THIRD_PARTY/GPL-3.0.txt THIRD_PARTY/mpxlite/LICENSE source/tools/engine/build_engine.sh \
-         source/tools/getdp/patches/getdp-3.5.0-mpx3.patch source/tools/getdp/patches/COPYING \
+         source/tools/getdp/patches/getdp-3.5.0-mpx4.patch source/tools/getdp/patches/COPYING \
          gmsh/README.md gmsh/COPYING gmsh/jobs/periodic_cell_geometry.py \
          gmsh/jobs/periodic_cell_mesh.py gmsh/jobs/layered_section_mesh.py \
          source/tools/gmsh/README.md source/tools/gmsh/COPYING \

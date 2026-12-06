@@ -6,7 +6,7 @@
 The files in this directory are patches of [GetDP](https://getdp.info), **not** part of
 `mpxlite`'s MIT-licensed code.
 
-`getdp-3.5.0-mpx3.patch`:
+`getdp-3.5.0-mpx4.patch`:
 
 * derived from GetDP 3.5.0, Copyright (C) 1997-2022 P. Dular and C. Geuzaine, University of
   Liège;

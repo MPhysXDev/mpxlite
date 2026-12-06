@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: MIT
 #
 # Install mpxlite from this bundle, as a whole and once per machine: the engine
-# (GetDP 3.5.0-mpx3 on complex PETSc 3.26.0 with MUMPS, ScaLAPACK and METIS, and
+# (GetDP 3.5.0-mpx4 on complex PETSc 3.26.0 with MUMPS, ScaLAPACK and METIS, and
 # Gmsh 4.15.2 with its graphical interface (FLTK 1.3.11): library, Python module
 # and the gmsh command, on OpenCASCADE 7.8.1), the Gmsh programs of mpxlite (the
 # toolkit and the jobs), a Python virtual environment with mpxlite, petsc4py
@@ -50,7 +50,7 @@ export HWLOC_COMPONENTS=-gl
 say() { printf '\n=== %s\n' "$*"; }
 die() { echo "error: $*" >&2; exit 1; }
 
-ENGINE_ID="getdp-3.5.0-mpx3+petsc-3.26.0+gmsh-4.15.2+occt-7.8.1"
+ENGINE_ID="getdp-3.5.0-mpx4+petsc-3.26.0+gmsh-4.15.2+occt-7.8.1"
 # Gmsh of the engine: its Python module in engine/gmsh/, its library in
 # engine/lib. Beside the module, the Gmsh programs of mpxlite (GPL-2.0-or-later):
 # the toolkit package mpxlite_gmsh/, the jobs in jobs/ and the tests of the
@@ -284,7 +284,7 @@ verify() {
         2>/dev/null || ok=0
     mpxlite_is_this_bundle || ok=0
     [ "$(cat "$PREFIX/VERSION" | sed -n 's/^engine=//p')" = "$ENGINE_ID" ] || ok=0
-    getdp_version="$("$PREFIX/engine/bin/getdp" --version 2>&1)" && grep -q 'mpx3' <<< "$getdp_version" || ok=0
+    getdp_version="$("$PREFIX/engine/bin/getdp" --version 2>&1)" && grep -q 'mpx4' <<< "$getdp_version" || ok=0
     [ "$ok" = 1 ]
 }
 if [ "$MODE" = same ]; then

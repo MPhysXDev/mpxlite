@@ -6,7 +6,7 @@
 #
 #   petsc     PETSc 3.26.0, complex scalars, with the MUMPS direct solver,
 #             ScaLAPACK and the METIS ordering
-#   getdp     GetDP 3.5.0 with the mpx3 patch, on that PETSc
+#   getdp     GetDP 3.5.0 with the mpx4 patch, on that PETSc
 #   petsc4py  the Python bindings of that PETSc (from the PETSc source tree),
 #             for the python3 of this machine
 #   occt      OpenCASCADE 7.8.1 (the geometry kernel of Gmsh), with only the
@@ -76,16 +76,16 @@
 # what it was built from: the release of the system, the pinned version and
 # commit or archive checksum, the configuration options, a recipe number (raised
 # here when the way the part is built changes otherwise), the Python version for
-# petsc4py, the checksum of the mpx3 patch for GetDP, and the key of each part
+# petsc4py, the checksum of the mpx4 patch for GetDP, and the key of each part
 # it depends on (getdp and petsc4py on petsc; gmsh on occt and fltk). A part whose
 # record matches is skipped; any other is rebuilt from a clean tree, and the
 # parts that depend on it are rebuilt with it (their inputs contain its key).
-# A change of the mpx3 patch rebuilds GetDP only. engine-info/ is regenerated
+# A change of the mpx4 patch rebuilds GetDP only. engine-info/ is regenerated
 # on every run.
 #
 # When the upstream GetDP repository cannot be reached, GetDP is cloned from
 # GETDP_COPY_GIT below (the GetDP history up to the pinned commit, with the
-# mpx3 patch on top as one commit, branch mpx3; it carries no upstream tag, so
+# mpx4 patch on top as one commit, branch mpx4; it carries no upstream tag, so
 # GETDP_TAG is set on the pinned commit in the clone). When the MUMPS site
 # cannot be reached, or the address of the OpenCASCADE, FLTK or Gmsh source
 # archive cannot be reached or does not give the pinned file, the archive is
@@ -95,7 +95,7 @@
 #
 # Result, under the prefix (the PETSc build is bound to this path):
 #   petsc-3.26.0-complex/arch-complex-opt/lib   PETSc (+ MUMPS, ScaLAPACK, METIS)
-#   getdp-3.5.0-mpx3/bin/getdp                  the GetDP executable
+#   getdp-3.5.0-mpx4/bin/getdp                  the GetDP executable
 #   petsc4py-3.26.0/petsc4py-3.26.0-cp3XX-*.whl the petsc4py wheel, linked to
 #                                               the libpetsc above
 #   occt-7.8.1/lib/libTK*.so.7.8                the OpenCASCADE libraries
@@ -109,7 +109,7 @@
 #       VERSIONS.tsv (component, version, licence, upstream, exact revision or
 #       archive sha256, licence files), licenses/<component>/ (licence and
 #       notice files of every component compiled into the engine), patch/ (the
-#       mpx3 patch and its notices), the GetDP configuration (CMake cache
+#       mpx4 patch and its notices), the GetDP configuration (CMake cache
 #       options, getdp --info), the PETSc configure options and petscconf.h,
 #       the Gmsh build information and the list of its contributed code
 #       compiled in, the OpenCASCADE toolkits, the FLTK configuration, and
@@ -161,7 +161,7 @@ GETDP_COMMIT="864875cdfc652254f777311d58f510b38e508b56"
 # git clones at commits pinned by PETSc). Its checksum is pinned here and
 # checked in the petsc part.
 MUMPS_SHA256="659c9b57646b5a003ac618baa1faf9dd2044e46c732b3daaccbc7158003e1b46"  # MUMPS_5.9.1.tar.gz
-PATCH="$PATCH_DIR/getdp-3.5.0-mpx3.patch"
+PATCH="$PATCH_DIR/getdp-3.5.0-mpx4.patch"
 PETSC_ARCH="arch-complex-opt"
 # OpenCASCADE, FLTK and Gmsh: the upstream source archive of the release (sha256),
 # which is the tree of the tag (commit) in the upstream repository; the file
@@ -301,7 +301,7 @@ inputs() {
                 "commit=$PETSC_COMMIT" "mumps_sha256=$MUMPS_SHA256" \
                 "configure=${PETSC_CONFIGURE[*]}" ;;
         getdp)
-            [ -f "$PATCH" ] || { echo "mpx3 patch not found next to this script (../getdp/patches/)" >&2; exit 1; }
+            [ -f "$PATCH" ] || { echo "mpx4 patch not found next to this script (../getdp/patches/)" >&2; exit 1; }
             printf '%s\n' "part=getdp" "os=$OS_RELEASE" "recipe=$GETDP_RECIPE" \
                 "commit=$GETDP_COMMIT" "patch_sha256=$(sha256sum < "$PATCH" | cut -d' ' -f1)" \
                 "cmake=${GETDP_CMAKE[*]}" "requires=$(key petsc)" ;;
@@ -328,7 +328,7 @@ key() { local text; text="$(inputs "$1")"; printf '%s-%s\n' "$1" "$(printf '%s\n
 dirs() {
     case "$1" in
         petsc) echo "petsc-3.26.0-complex" ;;
-        getdp) printf '%s\n' "getdp-3.5.0-mpx3" "getdp-src-mpx3" ;;
+        getdp) printf '%s\n' "getdp-3.5.0-mpx4" "getdp-src-mpx4" ;;
         petsc4py) echo "petsc4py-3.26.0" ;;
         occt) echo "occt-$OCCT_VERSION" ;;
         fltk) echo "fltk-$FLTK_VERSION" ;;
@@ -345,7 +345,7 @@ if [ -n "$PRINT" ]; then
     exit 0
 fi
 
-[ -f "$PATCH" ] || { echo "mpx3 patch not found next to this script (../getdp/patches/)" >&2; exit 1; }
+[ -f "$PATCH" ] || { echo "mpx4 patch not found next to this script (../getdp/patches/)" >&2; exit 1; }
 
 # Clean build environment: nothing inherited from other toolchains.
 unset LD_LIBRARY_PATH CPATH LIBRARY_PATH C_INCLUDE_PATH CPLUS_INCLUDE_PATH \
@@ -505,7 +505,7 @@ else
     record petsc $(( $(now) - t0 ))
 fi
 
-echo "=== [2/7] GetDP 3.5.0 + mpx3 -> $GETDP_PREFIX"
+echo "=== [2/7] GetDP 3.5.0 + mpx4 -> $GETDP_PREFIX"
 if current getdp; then
     skip getdp
 else
@@ -873,7 +873,7 @@ METIS_REV="$(g "$EXT/git.metis" rev-parse HEAD)"
 lic() { (cd "$INFO" && find licenses/"$1" -type f | LC_ALL=C sort | tr '\n' ' ' | sed 's/ $//'); }
 {
     printf 'component\tversion\tlicence\tupstream\trevision\tlicence_files\n'
-    printf 'getdp\t3.5.0 (tag %s) + mpx3 patch\tGPL-2.0-or-later (binary linked with METIS: GPL-3.0-or-later)\t%s\tcommit %s; mpx3 patch sha256 %s\t%s\n' \
+    printf 'getdp\t3.5.0 (tag %s) + mpx4 patch\tGPL-2.0-or-later (binary linked with METIS: GPL-3.0-or-later)\t%s\tcommit %s; mpx4 patch sha256 %s\t%s\n' \
         "$GETDP_TAG" "$GETDP_UPSTREAM" "$GETDP_REV" "$PATCH_SUM" "$(lic getdp)"
     printf 'petsc\t%s\tBSD-2-Clause\t%s\tcommit %s (tag v%s)\t%s\n' \
         "$PETSC_VER" "$PETSC_GIT" "$PETSC_REV" "$PETSC_VER" "$(lic petsc)"
@@ -905,7 +905,7 @@ check_versions() {
             for (i = 1; i <= 6; i++) if ($i ~ /^[[:space:]]*$/ || $i ~ /^ \(/) bad("field " i " empty")
             if ($2 !~ /^v?[0-9]+\.[0-9]+(\.[0-9]+)?([-.][0-9A-Za-z.]+)?( .*)?$/) bad("version \"" $2 "\"")
             if ($4 !~ /^https:\/\/[^ ]+$/) bad("upstream \"" $4 "\"")
-            if ($1 == "getdp") re = "^commit [0-9a-f]{40}; mpx3 patch sha256 [0-9a-f]{64}$"
+            if ($1 == "getdp") re = "^commit [0-9a-f]{40}; mpx4 patch sha256 [0-9a-f]{64}$"
             else if ($1 == "petsc" || $1 == "petsc4py") re = "^commit [0-9a-f]{40} \\(tag v[0-9.]+\\)$"
             else if ($1 == "mumps") re = "^tarball sha256 [0-9a-f]{64}$"
             else if ($1 == "scalapack" || $1 == "metis") re = "^commit [0-9a-f]{40}$"

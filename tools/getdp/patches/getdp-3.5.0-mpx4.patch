@@ -6,11 +6,12 @@ later version, and is NOT covered by the MIT License of mpxlite. GetDP licence: 
 the GetDP sources (https://gitlab.onelab.info/getdp/getdp); GPL v2 text:
 https://www.gnu.org/licenses/old-licenses/gpl-2.0.html. See also README.md in this directory.
 
-GetDP 3.5.0 (tag getdp_3_5_0, 864875cd) -- patch set "mpx3"
+GetDP 3.5.0 (tag getdp_3_5_0, 864875cd) -- patch set "mpx4"
 
-Supersedes "mpx2", which it contains unchanged (and through it "mpx1",
-getdp-3.5.0-mpx1-mpi-nonlocal-prealloc.patch). Four independent changes plus
-the version suffix; changes 3 and 4 are new in mpx3:
+Supersedes "mpx3", which it contains unchanged (and through it "mpx2" and
+"mpx1", getdp-3.5.0-mpx1-mpi-nonlocal-prealloc.patch). Five independent
+changes plus the version suffix; changes 3 and 4 are new in mpx3, change 5 is
+new in mpx4:
 
 1. MPI: per-row preallocation of the locally owned matrix rows (= mpx1).
    [src/kernel/LinAlg_PETSC.cpp]
@@ -69,14 +70,31 @@ the version suffix; changes 3 and 4 are new in mpx3:
    Quadrature function as the assembly, which accepts both types. The test
    now accepts GaussLegendre as well.
 
-5. CMakeLists.txt: GETDP_EXTRA_VERSION "-mpx3" (`getdp --version` prints
-   3.5.0-mpx3-git-864875cd when built from the git tag, 3.5.0-mpx3 from the
+5. Trace elements initialised as every other element.
+   [src/kernel/Get_ElementSource.cpp]
+   Get_InitElementTrace created the trace candidates without initialising
+   their plain members (Malloc in GetDP 3.5.0, new without value-
+   initialisation in mpx3). When the left-over NumLastElementForNodesCoordinates
+   of a candidate equalled its element number, Get_NodesCoordinatesOfElement
+   kept the left-over node coordinates, the integration points were not found
+   in the trace element, and the Trace term of that boundary element was
+   dropped from the assembled matrix, without any message; whether this
+   happened depended on the memory contents, so that identical inputs could
+   give different matrices. The candidates are now value-initialised
+   (new Element(): every plain member zero) and set up by
+   Get_InitDofOfElement, as the elements of a formulation and of a
+   post-processing are: no trace element, and -1 (no last element) for the
+   nodes coordinates, the groups of entities, the solid angle and the sorted
+   nodes by facet.
+
+6. CMakeLists.txt: GETDP_EXTRA_VERSION "-mpx4" (`getdp --version` prints
+   3.5.0-mpx4-git-864875cd when built from the git tag, 3.5.0-mpx4 from the
    release tarball).
 
 Apply with:  cd getdp && git apply <this file>   (or: patch -p1 < <this file>)
 
 diff --git a/CMakeLists.txt b/CMakeLists.txt
-index bb2a3f16..ada8cb37 100644
+index bb2a3f16..5b00b529 100644
 --- a/CMakeLists.txt
 +++ b/CMakeLists.txt
 @@ -67,7 +67,7 @@ set(CMAKE_C_STANDARD 99)
@@ -84,7 +102,7 @@ index bb2a3f16..ada8cb37 100644
  set(GETDP_MINOR_VERSION 5)
  set(GETDP_PATCH_VERSION 0)
 -set(GETDP_EXTRA_VERSION "")
-+set(GETDP_EXTRA_VERSION "-mpx3")
++set(GETDP_EXTRA_VERSION "-mpx4")
  set(GETDP_EXTRA_VERSION_TEXI "${GETDP_EXTRA_VERSION}")
  
  if(NOT GETDP_RELEASE)
@@ -444,10 +462,18 @@ index 6d1df28b..9f4509b5 100644
    }
  }
 diff --git a/src/kernel/Get_ElementSource.cpp b/src/kernel/Get_ElementSource.cpp
-index d3b7446a..42bb6a9e 100644
+index d3b7446a..d60c48f4 100644
 --- a/src/kernel/Get_ElementSource.cpp
 +++ b/src/kernel/Get_ElementSource.cpp
-@@ -70,7 +70,7 @@ int Get_InitElementTrace(struct Element *Element, int InIndex)
+@@ -7,6 +7,7 @@
+ #include "GeoData.h"
+ #include "ExtendedGroup.h"
+ #include "Get_Geometry.h"
++#include "Get_DofOfElement.h"
+ #include "Message.h"
+ #include "MallocUtils.h"
+ #include "GeoElementRTree.h"
+@@ -70,7 +71,7 @@ int Get_InitElementTrace(struct Element *Element, int InIndex)
    struct TwoInt *Pair_P;
  
    for(std::size_t i = 0; i < Element->ElementTraceCandidates.size(); i++) {
@@ -456,24 +482,34 @@ index d3b7446a..42bb6a9e 100644
    }
    Element->ElementTraceCandidates.clear();
    Element->ElementTrace = nullptr;
-@@ -84,7 +84,7 @@ int Get_InitElementTrace(struct Element *Element, int InIndex)
+@@ -84,7 +85,7 @@ int Get_InitElementTrace(struct Element *Element, int InIndex)
                                                &Element->Num, fcmp_int))) {
        Element->ElementTraceCandidates.resize(1);
        Element->ElementTraceCandidates[0] =
 -        (struct Element *)Malloc(sizeof(struct Element));
-+        new struct Element; // has std::vector members: no Malloc
++        new struct Element(); // has std::vector members: no Malloc
        Element->ElementTraceCandidates[0]->GeoElement =
          Geo_GetGeoElement(Pair_P->Int2);
      }
-@@ -113,7 +113,7 @@ int Get_InitElementTrace(struct Element *Element, int InIndex)
+@@ -113,7 +114,7 @@ int Get_InitElementTrace(struct Element *Element, int InIndex)
        Element->ElementTraceCandidates.resize(matches.size());
        for(int i = 0; i < matches.size(); i++) {
          Element->ElementTraceCandidates[i] =
 -          (struct Element *)Malloc(sizeof(struct Element));
-+          new struct Element; // has std::vector members: no Malloc
++          new struct Element(); // has std::vector members: no Malloc
          Element->ElementTraceCandidates[i]->GeoElement = matches[i];
        }
      }
+@@ -125,6 +126,9 @@ int Get_InitElementTrace(struct Element *Element, int InIndex)
+   }
+ 
+   for(std::size_t i = 0; i < Element->ElementTraceCandidates.size(); i++) {
++    // no last element for the nodes coordinates, groups of entities, solid
++    // angle or sorted nodes, as for every other element
++    Get_InitDofOfElement(Element->ElementTraceCandidates[i]);
+     Element->ElementTraceCandidates[i]->Region =
+       Element->ElementTraceCandidates[i]->GeoElement->Region;
+     Element->ElementTraceCandidates[i]->Num =
 diff --git a/src/kernel/LinAlg_PETSC.cpp b/src/kernel/LinAlg_PETSC.cpp
 index d2b305c9..a0ec0136 100644
 --- a/src/kernel/LinAlg_PETSC.cpp

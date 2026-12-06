@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: MIT
 #
 # Build the mpxlite release bundle mpxlite-<version>-ubuntu<release>-x86_64.tar.gz
-# (and its .sha256): the engine (GetDP 3.5.0-mpx3, the Gmsh 4.15.2 library with
+# (and its .sha256): the engine (GetDP 3.5.0-mpx4, the Gmsh 4.15.2 library with
 # its graphical interface (FLTK 1.3.11 linked in), its Python module and the
 # gmsh executable, and the shared libraries they load from the engine build:
 # PETSc, ScaLAPACK, METIS, OpenCASCADE; RUNPATH rewritten to $ORIGIN), the
@@ -13,14 +13,14 @@
 # from tools/gmsh/ of this checkout, GPL-2.0-or-later),
 # the installer, the smoke test, mpxlite's tests, THIRD_PARTY/ (licences,
 # notices, exact upstream revisions) and source/ (the engine build script, the
-# mpx3 patch and tools/gmsh/).
+# mpx4 patch and tools/gmsh/).
 #
 # Usage:
 #   tools/bundle/make_bundle.sh [--engine DIR] [--wheel FILE] [--out DIR]
 #
 #   --engine DIR   a tools/engine/build_engine.sh prefix (default $HOME/opt), or an
 #                  exported copy of one with the same layout:
-#                    getdp-3.5.0-mpx3/bin/getdp
+#                    getdp-3.5.0-mpx4/bin/getdp
 #                    petsc-3.26.0-complex/arch-complex-opt/lib/
 #                    petsc4py-3.26.0/petsc4py-3.26.0-cp3XX-*.whl
 #                    occt-7.8.1/lib/
@@ -71,7 +71,7 @@ while [ $# -gt 0 ]; do
 done
 die() { echo "error: $*" >&2; exit 1; }
 
-ENGINE_ID="getdp-3.5.0-mpx3+petsc-3.26.0+gmsh-4.15.2+occt-7.8.1"
+ENGINE_ID="getdp-3.5.0-mpx4+petsc-3.26.0+gmsh-4.15.2+occt-7.8.1"
 EXPECTED_OPTIONS="64Bit Blas[petsc] Kernel Lapack[petsc] MPI NoFortran PETSc"
 GMSH_VERSION="4.15.2"
 OCCT_VERSION="7.8.1"
@@ -86,14 +86,14 @@ GMSH_GUI_LIBS='lib(X11|Xext|Xft|Xrender|fontconfig|GL|GLU|jpeg|png16|z)\.so\.[0-
 
 ENGINE="$(cd "$ENGINE" && pwd)"
 INFO="$ENGINE/engine-info"
-GETDP_BIN="$ENGINE/getdp-3.5.0-mpx3/bin/getdp"
+GETDP_BIN="$ENGINE/getdp-3.5.0-mpx4/bin/getdp"
 GMSH_LIB="$ENGINE/gmsh-$GMSH_VERSION/lib/$GMSH_SONAME"
 GMSH_PY="$ENGINE/gmsh-$GMSH_VERSION/lib/gmsh.py"
 GMSH_EXE="$ENGINE/gmsh-$GMSH_VERSION/bin/gmsh"
-PATCH="$REPO/tools/getdp/patches/getdp-3.5.0-mpx3.patch"
+PATCH="$REPO/tools/getdp/patches/getdp-3.5.0-mpx4.patch"
 for f in "$GETDP_BIN" "$GMSH_LIB" "$GMSH_PY" "$GMSH_EXE" "$INFO/VERSIONS.tsv" "$INFO/BUILD" "$INFO/getdp-info.txt" \
          "$INFO/petscconf.h" "$INFO/gmsh-build-info.txt" "$INFO/gmsh-contrib.txt" "$INFO/gmsh-info.txt" \
-         "$INFO/patch/getdp-3.5.0-mpx3.patch" "$INFO/licenses/getdp/GPL-3.0.txt"; do
+         "$INFO/patch/getdp-3.5.0-mpx4.patch" "$INFO/licenses/getdp/GPL-3.0.txt"; do
     [ -e "$f" ] || die "missing: $f (engine not built by the current tools/engine/build_engine.sh? rerun it)"
 done
 # The records point to the corresponding source (no unmodified source is
@@ -109,7 +109,7 @@ check_versions() {
             for (i = 1; i <= 6; i++) if ($i ~ /^[[:space:]]*$/ || $i ~ /^ \(/) bad("field " i " empty")
             if ($2 !~ /^v?[0-9]+\.[0-9]+(\.[0-9]+)?([-.][0-9A-Za-z.]+)?( .*)?$/) bad("version \"" $2 "\"")
             if ($4 !~ /^https:\/\/[^ ]+$/) bad("upstream \"" $4 "\"")
-            if ($1 == "getdp") re = "^commit [0-9a-f]{40}; mpx3 patch sha256 [0-9a-f]{64}$"
+            if ($1 == "getdp") re = "^commit [0-9a-f]{40}; mpx4 patch sha256 [0-9a-f]{64}$"
             else if ($1 == "petsc" || $1 == "petsc4py") re = "^commit [0-9a-f]{40} \\(tag v[0-9.]+\\)$"
             else if ($1 == "mumps") re = "^tarball sha256 [0-9a-f]{64}$"
             else if ($1 == "scalapack" || $1 == "metis") re = "^commit [0-9a-f]{40}$"
@@ -136,8 +136,8 @@ for pin in "getdp	commit 864875cdfc652254f777311d58f510b38e508b56;" \
     awk -F'\t' -v c="${pin%%	*}" -v r="${pin#*	}" '$1 == c && index($5, r) == 1 {ok = 1} END {exit !ok}' \
         "$INFO/VERSIONS.tsv" || die "VERSIONS.tsv: ${pin%%	*} is not the pinned revision (${pin#*	})"
 done
-cmp -s "$PATCH" "$INFO/patch/getdp-3.5.0-mpx3.patch" \
-    || die "the engine was built with another mpx3 patch than tools/getdp/patches/ of this checkout"
+cmp -s "$PATCH" "$INFO/patch/getdp-3.5.0-mpx4.patch" \
+    || die "the engine was built with another mpx4 patch than tools/getdp/patches/ of this checkout"
 field() { awk -v k="$1" '$1 == k {sub(/^[^ ]+ +/, ""); print; exit}' "$INFO/BUILD"; }
 info() { awk -F': ' -v k="$1" '{sub(/ +$/, "", $1)} $1 == k {print $2; exit}' "$INFO/getdp-info.txt"; }
 OS_ID="$(field os_id)"
@@ -154,7 +154,7 @@ case "$OS_VER" in 24.04|26.04) ;; *) die "the engine was built on Ubuntu $OS_VER
 HOST_VER="$(. /etc/os-release && { [ "$ID" = ubuntu ] && echo "$VERSION_ID" || true; })"
 
 # The engine must be exactly the supported build.
-case "$(info Version)" in 3.5.0-mpx3*) ;; *) die "getdp version '$(info Version)' is not 3.5.0-mpx3" ;; esac
+case "$(info Version)" in 3.5.0-mpx4*) ;; *) die "getdp version '$(info Version)' is not 3.5.0-mpx4" ;; esac
 [ "$(info 'Build options')" = "$EXPECTED_OPTIONS" ] \
     || die "getdp build options '$(info 'Build options')', expected '$EXPECTED_OPTIONS'"
 [ "$(info 'PETSc version')" = "3.26.0 (complex arithmetic)" ] || die "getdp PETSc: '$(info 'PETSc version')'"
@@ -438,7 +438,7 @@ for key, val in opts.items():
     else:
         print(f"{key} = {str(val).lower() if isinstance(val, bool) else val}")
 EOF
-# The engine build script and the mpx3 patch at the paths the script expects;
+# The engine build script and the mpx4 patch at the paths the script expects;
 # tools/gmsh/ (the Gmsh programs) at its path in the repository.
 mkdir -p "$B/source/tools/engine" "$B/source/tools/getdp/patches" "$B/source/tools/gmsh"
 install -m 755 "$REPO/tools/engine/build_engine.sh" "$B/source/tools/engine/build_engine.sh"
@@ -449,8 +449,8 @@ install -m 644 "$HERE/SOURCE-README.md" "$B/source/README.md"
 echo "=== THIRD_PARTY"
 T="$B/THIRD_PARTY"
 PATCH_SUM="$(sha256sum "$PATCH" | cut -d' ' -f1)"
-grep -q "mpx3 patch sha256 $PATCH_SUM" "$INFO/VERSIONS.tsv" \
-    || die "engine-info/VERSIONS.tsv does not record the mpx3 patch of this checkout"
+grep -q "mpx4 patch sha256 $PATCH_SUM" "$INFO/VERSIONS.tsv" \
+    || die "engine-info/VERSIONS.tsv does not record the mpx4 patch of this checkout"
 for c in getdp petsc petsc4py mumps scalapack metis opencascade fltk gmsh; do
     mkdir -p "$T/$c"
     cp -r "$INFO/licenses/$c"/. "$T/$c/"
@@ -530,14 +530,14 @@ programs and libraries are not modified; \`gmsh.py\` is the file of the Gmsh
 source, unmodified.
 
 **Modified program.** \`engine/bin/getdp\` is a modified version of GetDP 3.5.0:
-upstream GetDP (tag getdp_3_5_0, commit $GETDP_COMMIT) with the mpx3 patch
-\`source/tools/getdp/patches/getdp-3.5.0-mpx3.patch\` applied (sha256
+upstream GetDP (tag getdp_3_5_0, commit $GETDP_COMMIT) with the mpx4 patch
+\`source/tools/getdp/patches/getdp-3.5.0-mpx4.patch\` applied (sha256
 $PATCH_SUM; modifications Copyright (c) 2026 MPhysX, GPL-2.0-or-later, see
 \`source/tools/getdp/patches/README.md\`). This modified version was built on
 $ENGINE_DATE. The patch is the only modification of third-party code in this
 bundle. (Statement dated $TODAY.)
 
-**Licence of the getdp binary.** GetDP and the mpx3 patch are GPL-2.0-or-later
+**Licence of the getdp binary.** GetDP and the mpx4 patch are GPL-2.0-or-later
 (\`getdp/LICENSE.txt\`). The getdp binary is linked with METIS, which is under the
 Apache License 2.0; Apache-2.0 is compatible with version 3 of the GNU GPL, not
 with version 2. The getdp binary distributed here is therefore under the **GNU
@@ -591,12 +591,12 @@ the BSD-2-Clause licence of PETSc (\`petsc4py/LICENSE.rst\`).
 **Corresponding source.** The corresponding source of the getdp binary, of the
 Gmsh library and module and of the bundled libraries is the upstream source at
 the exact revisions below (git commit, or sha256 of the source archive), the
-mpx3 patch and the build script (\`source/\`), which reproduces the build (see
+mpx4 patch and the build script (\`source/\`), which reproduces the build (see
 \`source/README.md\`). No source code of unmodified components is included in
 this bundle. A copy of the source archives of the components used unmodified,
 the Gmsh, FLTK and OpenCASCADE archives among them, under the same file names
 and checksums, is kept at <$ENGINE_SOURCES_REPO>; GetDP, with its history and
-the mpx3 patch (branch mpx3), at <${GETDP_COPY_GIT%.git}>.
+the mpx4 patch (branch mpx4), at <${GETDP_COPY_GIT%.git}>.
 
 | Component | Version | Licence | Upstream | Commit / checksum | Licence files (in THIRD_PARTY/) |
 |---|---|---|---|---|---|
@@ -658,7 +658,7 @@ where its licence or notice is:
 | Code | Licence | Notice |
 |---|---|---|
 | GetDP kernel | GPL-2.0-or-later | \`getdp/LICENSE.txt\` |
-| mpx3 patch | GPL-2.0-or-later | \`source/tools/getdp/patches/README.md\` |
+| mpx4 patch | GPL-2.0-or-later | \`source/tools/getdp/patches/README.md\` |
 | avl (AVL trees, in GetDP) | permissive notice of the Regents of the University of California | \`getdp/CREDITS.txt\` |
 | KissFFT (in GetDP) | BSD-3-Clause | \`getdp/CREDITS.txt\` |
 | picojson (in GetDP) | BSD-2-Clause | \`getdp/CREDITS.txt\` |

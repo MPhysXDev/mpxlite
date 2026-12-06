@@ -4,7 +4,7 @@
 """Parsers for GetDP textual output files.
 
 Column layouts of complex-valued ``Print[...]`` output, verified empirically with
-the supported build (GetDP 3.5.0-mpx3, complex PETSc 3.26). ``t`` is the current
+the supported build (GetDP 3.5.0-mpx4, complex PETSc 3.26). ``t`` is the current
 time (``SetTime``), ``f`` the current frequency (``0`` when none is set), ``etype``
 the post-element type (``15`` = point), ``id`` its index, ``s`` the curvilinear
 abscissa along an ``OnLine`` path (``0`` for ``OnPoint``), ``step`` the time-step
