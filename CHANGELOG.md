@@ -25,6 +25,10 @@ GetDP.
   identical inputs could give different matrices. The trace elements are now initialised as
   every other element. Results of formulations with `Trace` terms computed with an earlier
   release may be wrong and are to be recomputed.
+- **The engine build stopped at the Gmsh part with "the Gmsh library exports FLTK symbols"**
+  since 1.1.1. The check counted the inline functions of the FLTK headers that Gmsh's own code
+  compiles, which the library exports as weak symbols, as they always were; it now counts only
+  the other exported symbols, which are FLTK code linked in. Released engines are unchanged.
 
 ## 1.1.1 — 2026-12-05
 

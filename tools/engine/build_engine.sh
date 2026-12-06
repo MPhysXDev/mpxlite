@@ -714,8 +714,11 @@ else
     for f in "$LIBFILE" "$GMSH_PREFIX/bin/gmsh"; do
         if env -i ldd "$f" | grep -E 'not found'; then echo "$f does not resolve" >&2; exit 1; fi
     done
-    # FLTK is linked statically: no symbol of it is exported.
-    symbols="$(nm -D --defined-only "$LIBFILE" | awk '{print $NF}')"
+    # FLTK is linked statically: no symbol of it is exported. The inline
+    # functions of the FLTK headers that Gmsh's own code compiles are weak
+    # symbols of the Gmsh objects (nm type W or V): they are not FLTK code of
+    # the library and are not counted.
+    symbols="$(nm -D --defined-only "$LIBFILE" | awk '$(NF-1) != "W" && $(NF-1) != "V" {print $NF}')"
     if grep -q -E '^_ZN?[0-9]*Fl_' <<< "$symbols"; then
         echo "the Gmsh library exports FLTK symbols" >&2; exit 1
     fi
